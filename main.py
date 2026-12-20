@@ -53,7 +53,7 @@ async def ping_check():
 
 # Dashboard endpoint
 @app.get("/api/v1/dashboard", response_model=DashboardResponse, tags=["Dashboard"])
-async def get_dashboard(pg_id: Optional[UUID] = None, current_user: dict = Depends(get_current_user)):
+def get_dashboard(pg_id: Optional[UUID] = None, current_user: dict = Depends(get_current_user)):
     try:
         if pg_id and current_user.get("role") == "admin":
             effective_pg_id = pg_id
@@ -117,7 +117,7 @@ async def get_dashboard(pg_id: Optional[UUID] = None, current_user: dict = Depen
 
 # Admin Activity Endpoint
 @app.get("/api/v1/admin/activity", tags=["Admin"])
-async def get_admin_activity(current_user: dict = Depends(get_current_user)):
+def get_admin_activity(current_user: dict = Depends(get_current_user)):
     if current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
         

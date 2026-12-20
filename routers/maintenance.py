@@ -9,7 +9,7 @@ from auth import get_current_user
 router = APIRouter(prefix="/maintenance", tags=["Maintenance"], dependencies=[Depends(get_current_user)])
 
 @router.get("/", response_model=List[MaintenanceResponse])
-async def list_maintenance(current_user: dict = Depends(get_current_user)):
+def list_maintenance(current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -39,7 +39,7 @@ async def list_maintenance(current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/", response_model=MaintenanceResponse, status_code=status.HTTP_201_CREATED)
-async def create_maintenance(
+def create_maintenance(
     payload: MaintenanceCreate,
     current_user: dict = Depends(get_current_user)
 ):
@@ -96,7 +96,7 @@ async def create_maintenance(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.patch("/{id}", response_model=MaintenanceResponse)
-async def update_maintenance(
+def update_maintenance(
     id: UUID,
     payload: MaintenanceUpdate,
     current_user: dict = Depends(get_current_user)

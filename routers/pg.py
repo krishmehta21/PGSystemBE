@@ -15,7 +15,7 @@ from utils import serialize_decimals
 router = APIRouter(prefix="/pgs", tags=["PGs"], dependencies=[Depends(get_current_user)])
 
 @router.get("/debug/user-pg-status")
-async def debug_user_pg(current_user: dict = Depends(get_current_user)):
+def debug_user_pg(current_user: dict = Depends(get_current_user)):
     """
     Returns raw database state for debugging.
     """
@@ -50,7 +50,7 @@ async def debug_user_pg(current_user: dict = Depends(get_current_user)):
          return {"error": str(e)}
 
 @router.get("/me", response_model=PGResponse)
-async def get_my_pg(current_user: dict = Depends(get_current_user)):
+def get_my_pg(current_user: dict = Depends(get_current_user)):
     """
     Get user's PG with detailed error context.
     
@@ -77,12 +77,12 @@ async def get_my_pg(current_user: dict = Depends(get_current_user)):
     return serialize_decimals(response.data[0])
 
 @router.get("", response_model=List[PGResponse])
-async def list_pgs():
+def list_pgs():
     response = supabase.table("pg_property").select("*").execute()
     return serialize_decimals(response.data)
 
 @router.post("", response_model=PGResponse, status_code=status.HTTP_201_CREATED)
-async def create_pg(pg: PGCreate, current_user: dict = Depends(get_current_user)):
+def create_pg(pg: PGCreate, current_user: dict = Depends(get_current_user)):
     if current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Only admins can create properties.")
         
@@ -117,7 +117,7 @@ async def create_pg(pg: PGCreate, current_user: dict = Depends(get_current_user)
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/{pg_id}", response_model=PGResponse)
-async def get_pg(pg_id: UUID):
+def get_pg(pg_id: UUID):
     response = supabase.table("pg_property").select("*").eq("id", str(pg_id)).execute()
     
     if not response.data:
@@ -126,7 +126,7 @@ async def get_pg(pg_id: UUID):
     return serialize_decimals(response.data[0])
 
 @router.put("/{pg_id}", response_model=PGResponse)
-async def update_pg(pg_id: UUID, pg_update: PGUpdate):
+def update_pg(pg_id: UUID, pg_update: PGUpdate):
     update_data = pg_update.model_dump(exclude_unset=True)
     if not update_data:
         raise HTTPException(status_code=400, detail="No fields to update")
@@ -139,7 +139,7 @@ async def update_pg(pg_id: UUID, pg_update: PGUpdate):
     return serialize_decimals(response.data[0])
 
 @router.patch("/{pg_id}/subscription", response_model=PGResponse)
-async def update_pg_subscription(pg_id: UUID, sub_update: PGSubscriptionUpdate, current_user: dict = Depends(get_current_user)):
+def update_pg_subscription(pg_id: UUID, sub_update: PGSubscriptionUpdate, current_user: dict = Depends(get_current_user)):
     if current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Only admins can modify subscriptions.")
         
@@ -161,7 +161,7 @@ async def update_pg_subscription(pg_id: UUID, sub_update: PGSubscriptionUpdate, 
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.delete("/{pg_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_pg(pg_id: UUID):
+def delete_pg(pg_id: UUID):
     # Check if PG has rooms
     rooms_response = supabase.table("room").select("id").eq("pg_id", str(pg_id)).execute()
     
@@ -175,7 +175,7 @@ async def delete_pg(pg_id: UUID):
     return None
 
 @router.get("/admin/revenue", response_model=AdminRevenueResponse)
-async def get_admin_revenue(current_user: dict = Depends(get_current_user)):
+def get_admin_revenue(current_user: dict = Depends(get_current_user)):
     if current_user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Only admins can view revenue.")
         
@@ -227,7 +227,7 @@ async def get_admin_revenue(current_user: dict = Depends(get_current_user)):
 
 
 @router.get("/{pg_id}/export/rent-ledger")
-async def export_rent_ledger(pg_id: UUID, current_user: dict = Depends(get_current_user)):
+def export_rent_ledger(pg_id: UUID, current_user: dict = Depends(get_current_user)):
     user_pg_id = current_user.get("pg_id")
     if not user_pg_id or str(user_pg_id) != str(pg_id):
         raise HTTPException(status_code=403, detail="Unauthorized to export this property's ledger")
