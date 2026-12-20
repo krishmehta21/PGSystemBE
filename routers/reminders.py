@@ -11,7 +11,7 @@ class ReminderCreate(BaseModel):
     whatsapp_link: str
 
 @router.post("/dispatch", status_code=status.HTTP_201_CREATED)
-async def dispatch_reminder(
+def dispatch_reminder(
     payload: ReminderCreate,
     current_user: dict = Depends(get_current_user)
 ):

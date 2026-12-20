@@ -23,7 +23,7 @@ def _verify_bed_pg_ownership(bed_id: str, pg_id: str) -> dict:
 
 
 @router.get("/", response_model=List[BedResponse])
-async def list_beds(room_id: Optional[UUID] = None, current_user: dict = Depends(get_current_user)):
+def list_beds(room_id: Optional[UUID] = None, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -48,7 +48,7 @@ async def list_beds(room_id: Optional[UUID] = None, current_user: dict = Depends
 
 
 @router.post("/", response_model=BedResponse, status_code=status.HTTP_201_CREATED)
-async def create_bed(bed: BedCreate, current_user: dict = Depends(get_current_user)):
+def create_bed(bed: BedCreate, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -75,7 +75,7 @@ async def create_bed(bed: BedCreate, current_user: dict = Depends(get_current_us
 
 
 @router.put("/{bed_id}", response_model=BedResponse)
-async def update_bed(bed_id: UUID, bed_update: BedUpdate, current_user: dict = Depends(get_current_user)):
+def update_bed(bed_id: UUID, bed_update: BedUpdate, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -93,7 +93,7 @@ async def update_bed(bed_id: UUID, bed_update: BedUpdate, current_user: dict = D
 
 
 @router.delete("/{bed_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_bed(bed_id: UUID, current_user: dict = Depends(get_current_user)):
+def delete_bed(bed_id: UUID, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")

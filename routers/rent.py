@@ -13,7 +13,7 @@ router = APIRouter(prefix="/tenants", tags=["Rent"])
 
 # 🔹 Toggle rent status
 @router.patch("/{tenant_id}/rent", response_model=TenantResponse)
-async def toggle_rent_status(
+def toggle_rent_status(
     tenant_id: UUID,
     toggle: RentToggle,
     current_user: dict = Depends(get_current_user)
@@ -50,7 +50,7 @@ async def toggle_rent_status(
 
 # 🔹 Get unpaid tenants
 @router.get("/unpaid", response_model=List[TenantResponse])
-async def list_unpaid_tenants(
+def list_unpaid_tenants(
     current_user: dict = Depends(get_current_user)
 ):
     pg_id = current_user.get("pg_id")

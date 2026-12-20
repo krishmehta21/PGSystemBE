@@ -32,7 +32,7 @@ class ActivationRequest(BaseModel):
     activation_code: str
 
 @router.post("/google", response_model=TokenResponse)
-async def google_login(payload: dict):
+def google_login(payload: dict):
     supabase_token = payload.get("access_token")
     if not supabase_token:
         raise HTTPException(status_code=400, detail="Missing access_token")
@@ -86,7 +86,7 @@ async def google_login(payload: dict):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/register", response_model=TokenResponse)
-async def register(user_data: UserCreate):
+def register(user_data: UserCreate):
     try:
         # Check if user exists
         existing_user = supabase.table("users").select("id").eq("email", user_data.email).execute()
@@ -130,7 +130,7 @@ async def register(user_data: UserCreate):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 @router.post("/login", response_model=TokenResponse)
-async def login(user_data: UserLogin):
+def login(user_data: UserLogin):
     # Fetch user
     user_res = supabase.table("users").select("*").eq("email", user_data.email).execute()
     if not user_res.data or len(user_res.data) == 0:
@@ -159,7 +159,7 @@ async def login(user_data: UserLogin):
     return {"access_token": access_token, "token_type": "bearer", "pg_id": user.get("pg_id"), "role": user.get("role", "owner")}
 
 @router.get("/me", response_model=UserResponse)
-async def get_me(current_user: dict = Depends(get_current_user)):
+def get_me(current_user: dict = Depends(get_current_user)):
     return {
         "id": current_user["id"],
         "email": current_user["email"],
@@ -168,7 +168,7 @@ async def get_me(current_user: dict = Depends(get_current_user)):
     }
 
 @router.post("/activate", response_model=UserResponse)
-async def activate_pg(req: ActivationRequest, current_user: dict = Depends(get_current_user)):
+def activate_pg(req: ActivationRequest, current_user: dict = Depends(get_current_user)):
     print(f"DEBUG: Activation attempt - User: {current_user.get('email')}, Code: {req.activation_code}")
     
     if current_user.get("pg_id"):

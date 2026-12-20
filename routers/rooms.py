@@ -18,7 +18,7 @@ def _verify_room_ownership(room_id: str, pg_id: str) -> dict:
 
 
 @router.get("/", response_model=List[RoomResponse])
-async def list_rooms(current_user: dict = Depends(get_current_user)):
+def list_rooms(current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         return []
@@ -27,7 +27,7 @@ async def list_rooms(current_user: dict = Depends(get_current_user)):
 
 
 @router.get("/{room_id}", response_model=RoomResponse)
-async def get_room(room_id: UUID, current_user: dict = Depends(get_current_user)):
+def get_room(room_id: UUID, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -35,7 +35,7 @@ async def get_room(room_id: UUID, current_user: dict = Depends(get_current_user)
 
 
 @router.post("/", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)
-async def create_room(room: RoomCreate, current_user: dict = Depends(get_current_user)):
+def create_room(room: RoomCreate, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -70,7 +70,7 @@ async def create_room(room: RoomCreate, current_user: dict = Depends(get_current
 
 
 @router.put("/{room_id}", response_model=RoomResponse)
-async def update_room(room_id: UUID, room_update: RoomUpdate, current_user: dict = Depends(get_current_user)):
+def update_room(room_id: UUID, room_update: RoomUpdate, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -100,7 +100,7 @@ async def update_room(room_id: UUID, room_update: RoomUpdate, current_user: dict
 
 
 @router.delete("/{room_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_room(room_id: UUID, force: bool = False, current_user: dict = Depends(get_current_user)):
+def delete_room(room_id: UUID, force: bool = False, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -135,7 +135,7 @@ async def delete_room(room_id: UUID, force: bool = False, current_user: dict = D
 
 
 @router.post("/bulk", response_model=BulkRoomResult, status_code=status.HTTP_201_CREATED)
-async def bulk_create_rooms(payload: BulkRoomCreate, current_user: dict = Depends(get_current_user)):
+def bulk_create_rooms(payload: BulkRoomCreate, current_user: dict = Depends(get_current_user)):
     """
     Create multiple rooms across N floors in one request.
 
@@ -212,7 +212,7 @@ async def bulk_create_rooms(payload: BulkRoomCreate, current_user: dict = Depend
 
 
 @router.post("/bulk-delete", status_code=status.HTTP_204_NO_CONTENT)
-async def bulk_delete_rooms(payload: BulkDeleteRequest, current_user: dict = Depends(get_current_user)):
+def bulk_delete_rooms(payload: BulkDeleteRequest, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")

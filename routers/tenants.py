@@ -69,7 +69,7 @@ def validate_tenant_data(tenant_data: dict):
 
 
 @router.get("/", response_model=List[TenantResponse])
-async def list_tenants(include_inactive: bool = False, current_user: dict = Depends(get_current_user)):
+def list_tenants(include_inactive: bool = False, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         return []
@@ -114,7 +114,7 @@ async def list_tenants(include_inactive: bool = False, current_user: dict = Depe
         return serialize_decimals(results)
 
 @router.get("/{tenant_id}", response_model=TenantResponse)
-async def get_tenant(tenant_id: UUID):
+def get_tenant(tenant_id: UUID):
     response = supabase.table("tenant") \
         .select("*, bed(bed_label, room(room_number))") \
         .eq("id", str(tenant_id)) \
@@ -131,7 +131,7 @@ async def get_tenant(tenant_id: UUID):
     return serialize_decimals(tenant)
 
 @router.post("/", response_model=TenantResponse, status_code=status.HTTP_201_CREATED)
-async def create_tenant(tenant: TenantCreate, current_user: dict = Depends(get_current_user)):
+def create_tenant(tenant: TenantCreate, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
         raise HTTPException(status_code=400, detail="No property linked to user")
@@ -192,7 +192,7 @@ async def create_tenant(tenant: TenantCreate, current_user: dict = Depends(get_c
 
 
 @router.put("/{tenant_id}", response_model=TenantResponse)
-async def update_tenant(tenant_id: UUID, tenant_update: TenantUpdate, current_user: dict = Depends(get_current_user)):
+def update_tenant(tenant_id: UUID, tenant_update: TenantUpdate, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
          raise HTTPException(status_code=400, detail="No property linked to user")
@@ -224,7 +224,7 @@ async def update_tenant(tenant_id: UUID, tenant_update: TenantUpdate, current_us
     return serialize_decimals(response.data[0])
 
 @router.delete("/{tenant_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_tenant(tenant_id: UUID, current_user: dict = Depends(get_current_user)):
+def delete_tenant(tenant_id: UUID, current_user: dict = Depends(get_current_user)):
     pg_id = current_user.get("pg_id")
     if not pg_id:
          raise HTTPException(status_code=400, detail="No property linked to user")
@@ -247,7 +247,7 @@ async def delete_tenant(tenant_id: UUID, current_user: dict = Depends(get_curren
 
 
 @router.post("/{tenant_id}/move-out", response_model=TenantResponse)
-async def move_out_tenant(
+def move_out_tenant(
     tenant_id: UUID,
     payload: TenantMoveOut,
     current_user: dict = Depends(get_current_user)
@@ -306,7 +306,7 @@ async def move_out_tenant(
 
 
 @router.post("/{tenant_id}/documents")
-async def upload_document(
+def upload_document(
     tenant_id: UUID,
     file: UploadFile = File(...),
     current_user: dict = Depends(get_current_user)
@@ -320,7 +320,7 @@ async def upload_document(
     if file.content_type not in allowed_types:
         raise HTTPException(status_code=400, detail="Only PDF, JPEG, and PNG files are allowed")
 
-    content = await file.read()
+    content = file.file.read()
     if len(content) > 5242880:
         raise HTTPException(status_code=400, detail="File size must be under 5MB")
 
@@ -341,7 +341,7 @@ async def upload_document(
 
 
 @router.get("/{tenant_id}/documents")
-async def list_documents(
+def list_documents(
     tenant_id: UUID,
     current_user: dict = Depends(get_current_user)
 ):
@@ -380,7 +380,7 @@ async def list_documents(
 
 
 @router.delete("/{tenant_id}/documents/{filename}")
-async def delete_document(
+def delete_document(
     tenant_id: UUID,
     filename: str,
     current_user: dict = Depends(get_current_user)
@@ -508,7 +508,7 @@ def get_mock_aadhaar_data(filename: str, room_number: str = None):
 
 
 @router.post("/parse-aadhaar")
-async def parse_aadhaar(
+def parse_aadhaar(
     room_number: Optional[str] = None,
     file: UploadFile = File(...),
     current_user: dict = Depends(get_current_user)
@@ -516,7 +516,7 @@ async def parse_aadhaar(
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Only image files are supported for Aadhaar OCR")
     
-    content = await file.read()
+    content = file.file.read()
     if len(content) > 5242880:
         raise HTTPException(status_code=400, detail="File size must be under 5MB")
         
