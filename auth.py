@@ -17,6 +17,12 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
+# Short-lived cache: every authenticated request otherwise re-queries the
+# users table in Supabase, and dashboard load fires several at once.
+import time as _time
+_user_cache: dict = {}
+_USER_CACHE_TTL = 60  # seconds
+
 def hash_password(password: str) -> str:
     # bcrypt expects bytes
     pwd_bytes = password.encode('utf-8')
@@ -55,14 +61,23 @@ def get_current_user(request: Request, token: str = Depends(oauth2_scheme)):
     except JWTError:
         raise credentials_exception
 
-    # Fetch user from db
+    # Fetch user from db (cached briefly; see _user_cache above)
+    cached = _user_cache.get(user_id_str)
+    if cached and cached[0] > _time.time():
+        user = dict(cached[1])
+        if user.get("role") == "admin":
+            requested_pg_id = request.headers.get("X-PG-ID")
+            if requested_pg_id:
+                user["pg_id"] = requested_pg_id
+        return user
     try:
         user_response = supabase.table("users").select("*").eq("id", user_id_str).execute()
-        
+
         if not user_response.data or len(user_response.data) == 0:
             raise credentials_exception
 
         user = user_response.data[0]
+        _user_cache[user_id_str] = (_time.time() + _USER_CACHE_TTL, dict(user))
         
         # Context switching for admins - allows them to manage any PG
         if user.get("role") == "admin":
