@@ -74,5 +74,11 @@ async def get_current_user(request: Request, token: str = Depends(oauth2_scheme)
     except HTTPException:
         raise
     except Exception as e:
+        # A database hiccup is not proof the token is invalid. Returning 401
+        # here makes the frontend wipe the session and log the user out;
+        # 503 tells the client to retry instead.
         print(f"Auth Database Error: {str(e)}")
-        raise credentials_exception
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service temporarily unavailable",
+        )
